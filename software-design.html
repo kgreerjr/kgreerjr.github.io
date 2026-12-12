@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Tracker (Android) | Kenneth Greer Jr ePortfolio</title>
+<meta name="description" content="An Android app in Java for signing in, keeping a grid of events in SQLite, and getting a text reminder on the day of an event, rebuilt with MVVM and secure sign in.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">Kenneth Greer Jr<span>CS 499 ePortfolio</span></a>
+    <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="code-review.html">Code Review</a></li><li><a href="software-design.html" aria-current="page">Software Design</a></li><li><a href="algorithms.html">Algorithms</a></li><li><a href="databases.html">Databases</a></li></ul></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<article>
+<p class="eyebrow">Enhancement One · Software Design and Engineering</p>
+<h1>Event Tracker (Android)</h1>
+<p class="lead">An Android app in Java for signing in, keeping a grid of events in SQLite, and getting a text reminder on the day of an event, rebuilt with MVVM and secure sign in.</p>
+<dl class="facts"><div><dt>Original course</dt><dd>CS 360 Mobile Architecture and Programming</dd></div><div><dt>Created</dt><dd>August 2026</dd></div><div><dt>Enhanced</dt><dd>November 2026</dd></div><div><dt>Built with</dt><dd>Java, Android, SQLite, JUnit</dd></div></dl>
+<ul class="btns" aria-label="Code and documents">
+  <li><a class="btn" href="https://github.com/kgreerjr/Event-Tracker-App/tree/v1.0-original">Original code (v1.0)</a></li>
+  <li><a class="btn primary" href="https://github.com/kgreerjr/Event-Tracker-App">Enhanced code (v2.0)</a></li>
+  <li><a class="btn" href="https://github.com/kgreerjr/Event-Tracker-App/pull/1">Pull request #1</a></li>
+  <li><a class="btn" href="https://github.com/kgreerjr/Event-Tracker-App/archive/refs/tags/v1.0-original.zip">Download original (.zip)</a></li>
+  <li><a class="btn" href="files/Enhancement-One-Narrative.docx">Narrative (.docx)</a></li>
+</ul>
+<section aria-labelledby="glance"><h2 id="glance">At a glance</h2>
+<ul class="metrics"><li><span class="sr">Before: </span><span class="m-before">2 examples</span><span class="m-arrow" aria-hidden="true">→</span><span class="sr">After: </span><span class="m-after">69 + 4</span><span class="m-label">automated tests</span></li><li><span class="sr">Before: </span><span class="m-before">unsalted SHA-256</span><span class="m-arrow" aria-hidden="true">→</span><span class="sr">After: </span><span class="m-after">PBKDF2, 600,000 rounds</span><span class="m-label">password hashing</span></li><li><span class="sr">Before: </span><span class="m-before">none</span><span class="m-arrow" aria-hidden="true">→</span><span class="sr">After: </span><span class="m-after">all three</span><span class="m-label">owner checks on update, delete, and get event</span></li></ul></section>
+<section aria-labelledby="changed"><h2 id="changed">What changed</h2>
+<div class="table-scroll"><table class="changes"><thead><tr><th scope="col">Version 1.0 (original)</th><th scope="col">Version 2.0 (enhanced)</th></tr></thead><tbody><tr><td>Sign in, event, and database logic inside the Activities</td><td>MVVM with a ViewModel per screen and two repositories as the only path to SQLite</td></tr><tr><td>Database calls on the main thread</td><td>All database work on one background executor</td></tr><tr><td>Unsalted SHA-256, plain password saved if hashing failed</td><td>Salted PBKDF2-HMAC-SHA256 with a constant-time compare</td></tr><tr><td>No limit on wrong passwords</td><td>5 try / 5 minute lockout, same message for a bad username or password</td></tr><tr><td>Update, delete, and get event checked only the event id</td><td>Every event query checks the id and the owner</td></tr><tr><td>Username passed between screens</td><td>SessionManager filled in only after a successful sign in</td></tr><tr><td>onUpgrade dropped every table</td><td>Version 1 to 2 migration that keeps every user and event, old hashes upgraded on next sign in</td></tr><tr><td>4 character password minimum, no input checks</td><td>15 to 64 character passwords (NIST SP 800-63B-4) and validation on every field</td></tr></tbody></table></div>
+</section>
+<section aria-labelledby="outc"><h2 id="outc">Course outcomes</h2>
+<ul class="outcomes"><li><span class="chip">Outcome 4</span> MVVM, repositories, a background executor, and a real database migration.</li><li><span class="chip">Outcome 5</span> Salted PBKDF2, lockout, owner checks, input validation, and backups turned off.</li><li><span class="chip">Outcome 3</span> A slower sign in traded for stronger hashing.</li><li><span class="chip">Outcome 2</span> README, pull request description, and narrative.</li><li><span class="chip">Outcome 1</span> Original tagged on main, enhancement reviewed through a branch and pull request.</li></ul></section>
+<section aria-labelledby="narr" class="narrative"><h2 id="narr">Narrative</h2>
+<p>The artifact I enhanced for software design and engineering is the Event Tracker, an Android app I built in Java for CS 360: Mobile Architecture and Programming in August 2026. The app lets a user create an account, sign in, add, edit, and delete events in a grid, and get a text reminder on the day of an event. Everything is saved in a SQLite database on the phone.</p>
+<p>I selected this artifact because it is the most complete app I built in the program, and it touches almost every part of software design and engineering, such as screens, data storage, permissions, and sign in. It also had real flaws. For instance, passwords were hashed with unsalted SHA-256, the update, delete, and get event methods never checked who owned the event, and every database call ran on the main thread inside the Activity classes. Fixing things like this shows I can improve working code, not just write new code.</p>
+<p>The enhancement restructured the app into the Model-View-ViewModel (MVVM) pattern. Each screen now has its own ViewModel, the Activities only read fields and show results, and two repositories are the only path to the database. All database work runs on a background thread in order to keep the screen from freezing. In particular, the owner of every event now comes from a session that is only filled in after a successful sign in, instead of a username passed between screens. I also replaced the onUpgrade method, which dropped every table, with a real migration that keeps every user and event.</p>
+<p>The security side of the enhancement replaced SHA-256 with salted PBKDF2 using 600,000 rounds and a constant-time compare, and it locks an account for five minutes after five wrong passwords in a row. Every event query now checks the owner as well as the event id, and every field is validated before it&#x27;s saved. The app also went from the two example tests Android Studio creates to 69 JUnit tests and four instrumented tests.</p>
+<p>This enhancement met the course outcomes I planned for it in Module One. It meets Outcome 4 through the MVVM restructure, the repositories, the background thread, and the migration. It meets Outcome 5 through the salted hashing, the lockout, the owner checks, and the input validation, since each one closes a hole I found in my code review. When I submitted this milestone, Outcomes 1 and 2 were only partially met because the README and pull request weren&#x27;t done yet. Now they are. For instance, version 1.0 is tagged on the main branch of my Event-Tracker-App repository, version 2.0 came in on its own branch, and the pull request lists every change along with the commands a reviewer needs to run the tests before anything merges. That is the same branch and review workflow a team uses to decide what ships. The README also explains how to build and test the app for the next developer, which covers Outcome 2, and my professional self-assessment covers the team side of Outcome 1 through my PatientPoint internship. This enhancement also touches Outcome 3 through the trade-off of a slower sign in for stronger hashing.</p>
+<p>The biggest thing I learned is that good software design and engineering is what makes security and testing possible. In version 1.0, the sign in logic lived inside LoginActivity, so there was no way to test it without running the whole app. Once I moved it into its own class and put the database behind an interface, I could test it with an in-memory store and a fake clock. For example, the lockout tests move the clock forward five minutes instead of actually waiting. I also learned that research can change a plan. I first set the password minimum to eight characters, but NIST&#x27;s current guidelines say a password that is the only sign in factor has to be “a minimum of 15 characters in length” (National Institute of Standards and Technology [NIST], 2025, Sec. 3.1.1.2). The Event Tracker only uses a password, so I raised the minimum to 15.</p>
+<p>The hardest challenge was the old passwords during the migration. A SHA-256 hash can&#x27;t be turned back into a password, so each old row is marked as legacy, and the next time that user signs in, the app checks the old hash and replaces it with a PBKDF2 hash. While working on this, I found that version 1.0 trimmed spaces off passwords before hashing them, so the legacy check has to trim too or some users could never sign in again. Dr. Ogoh’s Milestone Two feedback had no required changes and pointed to the fake-clock lockout tests and the legacy password migration as strengths, so for the final version I left the code alone and put that effort into the README and the pull request instead. I am confident these changes turned the Event Tracker into an app that is organized, tested, and secure enough for real users.</p>
+<h3>References</h3><ul class="refs"><li>National Institute of Standards and Technology. (2025). Digital identity guidelines: Authentication and authenticator management (NIST Special Publication 800-63B-4). U.S. Department of Commerce. https://pages.nist.gov/800-63-4/sp800-63b.html</li></ul>
+</section>
+<nav class="pager" aria-label="Previous and next page"><span></span><a href="algorithms.html">Algorithms →</a></nav>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Kenneth Greer Jr · B.S. Computer Science, Southern New Hampshire University · CS 499 Computer Science Capstone, December 2026</p>
+    <p><a href="https://github.com/kgreerjr/kgreerjr">GitHub</a> · <a href="https://www.linkedin.com/in/kenneth-greer-jr/">LinkedIn</a> · <a href="mailto:kenny.greer04@gmail.com">Email</a></p>
+  </div>
+</footer>
+</body>
+</html>
